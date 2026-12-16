@@ -46,7 +46,11 @@ WITH base AS (
         assistant_interaction,
         end_conversation,
         ignored,
-        transferred,
+        -- Regla de transferidas (dic-2026): una interacción cuenta como transferida si
+        -- transferred = TRUE y/o transfer_reason no es nulo. Se normaliza aquí para que
+        -- conversation_summary, session_summary y transcriptions hereden la regla.
+        -- Si no hay transfer_reason se respeta el valor original (incluido NULL).
+        IF(transfer_reason IS NOT NULL, TRUE, transferred) AS transferred,
         transfer_reason,
         intent,
         custom_fields,

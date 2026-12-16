@@ -41,7 +41,8 @@ SELECT
     a.end_conversation,
     a.assistant_interaction,
     a.ignored,
-    a.transferred,
+    -- Regla de transferidas (dic-2026): transferred = TRUE y/o transfer_reason no nulo.
+    IF(a.transfer_reason IS NOT NULL, TRUE, a.transferred) AS transferred,
     COUNT(a.session_id) AS total_interactions,
     COUNT(a.user_message) AS user_interactions,
     COUNT(a.assistant_response) AS assistant_interactions,
@@ -70,4 +71,4 @@ GROUP BY
     a.end_conversation,
     a.assistant_interaction,
     a.ignored,
-    a.transferred
+    IF(a.transfer_reason IS NOT NULL, TRUE, a.transferred)
