@@ -449,6 +449,13 @@ OFFSET
       AND ARRAY_AGG(transfer_reason ORDER BY DATETIME(date, time) DESC, transfer_reason LIMIT 1)[OFFSET(0)] = "DESIGN"
       AND ARRAY_AGG(category ORDER BY CASE WHEN end_conversation = TRUE THEN 1 ELSE 2 END, DATETIME(date, time) DESC LIMIT 1)[OFFSET(0)] IN ("Reservas", "Melia rewards")
       THEN "transferred"
+    -- Flujo nuevo de Reservas (desde el 01/12/2026): pedir exclusivamente reservar y pasar a agente
+    -- (transfer_reason = BOOKING) es transferencia eficiente, venga o no de Info hotel.
+    WHEN MIN(date) >= DATE '2026-12-01'
+      AND MAX(transferred) IS TRUE
+      AND ARRAY_AGG(transfer_reason ORDER BY DATETIME(date, time) DESC, transfer_reason LIMIT 1)[OFFSET(0)] = "BOOKING"
+      AND ARRAY_AGG(category ORDER BY CASE WHEN end_conversation = TRUE THEN 1 ELSE 2 END, DATETIME(date, time) DESC LIMIT 1)[OFFSET(0)] = "Reservas"
+      THEN "completed transferred"
     -- Lógica común: antes del 01/12 es la única que aplica, y después aplica a lo que no entra en la rama de arriba
     WHEN MAX(transferred) IS TRUE
       AND ARRAY_AGG(transfer_reason ORDER BY DATETIME(date, time) DESC, transfer_reason LIMIT 1)[OFFSET(0)] IN ("DESIGN", "BOOKING")
