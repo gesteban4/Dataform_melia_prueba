@@ -91,6 +91,10 @@ caseCount AS (
             WHEN end_conversation IS TRUE
                 AND category = "Reservas"
                 AND LAG(category) OVER(PARTITION BY session_id ORDER BY datetime) IN ("Info hotel", "Melia rewards")
+                -- Flujo nuevo de Reservas (desde el 01/12/2026): solo se une a la conversación anterior
+                -- y cuenta como transferida eficiente si el paso a agente es por BOOKING. Con DESIGN
+                -- (o flujo completado sin transferencia) Reservas es una conversación aparte.
+                AND (DATE(datetime) < DATE '2026-12-01' OR transfer_reason = "BOOKING")
                 THEN ROW_NUMBER() OVER(PARTITION BY session_id ORDER BY datetime) - 1
             ELSE ROW_NUMBER() OVER(PARTITION BY session_id ORDER BY datetime)
         END AS n_row,
@@ -109,6 +113,10 @@ caseCount AS (
             WHEN end_conversation IS TRUE
                 AND category = "Reservas"
                 AND LAG(category) OVER(PARTITION BY session_id ORDER BY datetime) IN ("Info hotel", "Melia rewards")
+                -- Flujo nuevo de Reservas (desde el 01/12/2026): solo se une a la conversación anterior
+                -- y cuenta como transferida eficiente si el paso a agente es por BOOKING. Con DESIGN
+                -- (o flujo completado sin transferencia) Reservas es una conversación aparte.
+                AND (DATE(datetime) < DATE '2026-12-01' OR transfer_reason = "BOOKING")
                 THEN "completed transferred"
         END AS preview_conv_class
     FROM base
