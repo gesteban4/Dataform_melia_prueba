@@ -361,6 +361,17 @@ OFFSET
     1)[
 OFFSET
   (0)] = "chitchat" THEN "chitchat"
+    -- Flujo nuevo de Reservas (desde el 01/12/2026): un paso a agente por DESIGN dentro de Reservas
+    -- es transferencia no eficiente aunque la conversación venga cerrada (end_conversation = TRUE),
+    -- p. ej. localizador incorrecto x2 o datos que no coinciden al 75% x3 en voz.
+    -- Va antes de las ramas de "derivative" y "completed transferred" para que no lo recojan ellas.
+    -- El caso sin cierre lo cubre la rama fechada de más abajo.
+    WHEN MIN(date) >= DATE '2026-12-01'
+      AND MAX(end_conversation) IS TRUE
+      AND MAX(transferred) IS TRUE
+      AND ARRAY_AGG(transfer_reason ORDER BY DATETIME(date, time) DESC, transfer_reason LIMIT 1)[OFFSET(0)] = "DESIGN"
+      AND ARRAY_AGG(category ORDER BY CASE WHEN end_conversation = TRUE THEN 1 ELSE 2 END, DATETIME(date, time) DESC LIMIT 1)[OFFSET(0)] = "Reservas"
+      THEN "transferred"
     WHEN ARRAY_AGG(previous_category ORDER BY CASE
       WHEN end_conversation = TRUE THEN 1
       ELSE 2
@@ -432,7 +443,7 @@ OFFSET
   END
     ) = "covered not found" THEN "completed not found"
     -- Desde el 01/12/2026: una reserva transferida por DESIGN sin cierre cuenta como transferencia no eficiente, no como fuera de alcance
-    WHEN MIN(date) >= DATE '2026-12-30'
+    WHEN MIN(date) >= DATE '2026-12-01'
       AND MAX(end_conversation) IS NOT TRUE
       AND MAX(transferred) IS TRUE
       AND ARRAY_AGG(transfer_reason ORDER BY DATETIME(date, time) DESC, transfer_reason LIMIT 1)[OFFSET(0)] = "DESIGN"
