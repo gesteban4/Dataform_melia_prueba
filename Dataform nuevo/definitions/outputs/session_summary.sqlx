@@ -47,12 +47,16 @@ SELECT
     COUNTIF(
         subtypeOfsession IN ("completed transferred", "completed covered")
         OR (subtypeOfsession = "derivative"
-            AND COALESCE(category, "NA") NOT IN ("Reservas", "Reclamaciones"))
+            AND (COALESCE(category, "NA") NOT IN ("Reservas", "Reclamaciones")
+                -- Flujo nuevo de Reservas: desde el 01/12/2026 sus derivadas cuentan como eficientes
+                OR (category = "Reservas" AND date >= DATE '2026-12-01')))
     ) AS efficientConversations,
     LOGICAL_OR(
         subtypeOfsession IN ("completed transferred", "completed covered", "transferred", "completed not found")
         OR (subtypeOfsession = "derivative"
-            AND COALESCE(category, "NA") NOT IN ("Reservas", "Reclamaciones"))
+            AND (COALESCE(category, "NA") NOT IN ("Reservas", "Reclamaciones")
+                -- Flujo nuevo de Reservas: desde el 01/12/2026 sus derivadas cuentan como eficientes
+                OR (category = "Reservas" AND date >= DATE '2026-12-01')))
         OR (subtypeOfsession = "error" AND typeOfSession = "active")
     ) AS efficiencyEligible
     

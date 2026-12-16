@@ -49,15 +49,18 @@ WITH
       WHEN typeOfSession = "silent" AND subtypeOfsession = "abandoned" THEN "Silencio"
       WHEN typeOfSession = "silent"THEN subtypeOfsession
       WHEN typeOfSession = "active" AND subtypeOfsession = "abandoned" THEN "Abandonada"
+      -- Flujo nuevo de Reservas: desde el 01/12/2026 una derivada de Reservas es "Derivadas eficientes", no "Fuera de alcance"
       WHEN subtypeOfsession = "derivative"
     AND category IN ("Reservas",
-      "Reclamaciones") THEN "Fuera de alcance"
+      "Reclamaciones")
+    AND NOT (category = "Reservas" AND date >= DATE '2026-12-01') THEN "Fuera de alcance"
       WHEN subtypeOfsession = "out of Scope" THEN "Fuera de alcance"
       WHEN subtypeOfsession = "completed transferred" THEN "Transferidas eficientes"
       WHEN subtypeOfsession = "completed covered" THEN "Info disponible"
       WHEN subtypeOfsession = "derivative"
-    AND category NOT IN ("Reservas",
-      "Reclamaciones") THEN "Derivadas eficientes"
+    AND (category NOT IN ("Reservas",
+      "Reclamaciones")
+      OR (category = "Reservas" AND date >= DATE '2026-12-01')) THEN "Derivadas eficientes"
       WHEN subtypeOfsession = "transferred" THEN "Transferidas no eficientes"
       WHEN subtypeOfsession = "completed not found" THEN "Info no disponible"
       WHEN subtypeOfsession = "error" THEN "Error"
@@ -89,15 +92,18 @@ WITH
       WHEN typeOfSession = "silent" AND subtypeOfsession = "abandoned" THEN "Silencio"
       WHEN typeOfSession = "silent"THEN subtypeOfsession
       WHEN typeOfSession = "active" AND subtypeOfsession = "abandoned" THEN "Abandonada"
+      -- Flujo nuevo de Reservas: desde el 01/12/2026 una derivada de Reservas es "Derivadas eficientes", no "Fuera de alcance"
       WHEN subtypeOfsession = "derivative"
     AND category IN ("Reservas",
-      "Reclamaciones") THEN "Fuera de alcance"
+      "Reclamaciones")
+    AND NOT (category = "Reservas" AND date >= DATE '2026-12-01') THEN "Fuera de alcance"
       WHEN subtypeOfsession = "out of Scope" THEN "Fuera de alcance"
       WHEN subtypeOfsession = "completed transferred" THEN "Transferidas eficientes"
       WHEN subtypeOfsession = "completed covered" THEN "Info disponible"
       WHEN subtypeOfsession = "derivative"
-    AND category NOT IN ("Reservas",
-      "Reclamaciones") THEN "Derivadas eficientes"
+    AND (category NOT IN ("Reservas",
+      "Reclamaciones")
+      OR (category = "Reservas" AND date >= DATE '2026-12-01')) THEN "Derivadas eficientes"
       WHEN subtypeOfsession = "transferred" THEN "Transferidas no eficientes"
       WHEN subtypeOfsession = "completed not found" THEN "Info no disponible"
       WHEN subtypeOfsession = "error" THEN "Error"
